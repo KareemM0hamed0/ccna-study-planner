@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطط مذاكرة CCNA 200-301</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#17203a;--muted:#667085;--accent:#2563eb;--accent2:#0ea5a4;--border:#dbe2f0;--danger:#dc2626}
+body.dark{--bg:#0b1220;--card:#141d31;--text:#eef2ff;--muted:#9aa7c2;--accent:#60a5fa;--accent2:#2dd4bf;--border:#27344f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;padding:28px 18px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(24px,5vw,40px)}header p{margin:0;opacity:.92}
+main{max-width:1050px;margin:auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.big{font-size:38px;font-weight:800;color:var(--accent)} .muted{color:var(--muted)}
+.bar{height:12px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+button,input,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;cursor:pointer;font-weight:700}
+button.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}button.danger{background:var(--danger)}
+input[type=date],input[type=number]{padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);width:100%}
+.domain{margin:16px 0}.domain-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.domain h2{margin:0;font-size:21px}.weight{background:var(--accent);color:#fff;border-radius:99px;padding:3px 10px;font-size:13px}
+label.obj{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px dashed var(--border);cursor:pointer}
+label.obj input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent2)}label.obj.done span{text-decoration:line-through;color:var(--muted)}
+textarea{width:100%;min-height:74px;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--bg);color:var(--text);resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.ltr{direction:ltr;unicode-bidi:embed}
+@media print{button,.actions{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><h1>🎓 مخطط مذاكرة <span class="ltr">CCNA 200-301</span></h1><p>علّم على اللي خلصته، تابع جاهزيتك، وخليك ثابت كل يوم يا بطل 💪</p></header>
+<main>
+<div class="actions">
+<button class="secondary" id="themeBtn">🌙 الوضع الليلي</button>
+<button id="exportBtn">📋 نسخ تقرير التقدم</button>
+<button class="secondary" onclick="window.print()">🖨️ طباعة</button>
+<button class="danger" id="resetBtn">🗑️ تصفير كل حاجة</button>
+</div>
+<section class="grid">
+<div class="card"><div class="muted">جاهزيتك العامة</div><div class="big" id="overall">0%</div><div class="bar"><i id="overallBar"></i></div><div id="doneCount" class="muted"></div></div>
+<div class="card"><div class="muted">تاريخ الامتحان</div><input type="date" id="examDate"><div class="big" id="countdown">—</div><div class="muted" id="countdownText">اختار تاريخ الامتحان عشان نحسب العد التنازلي</div></div>
+<div class="card"><div class="muted">سلسلة المذاكرة 🔥</div><div class="big" id="streak">0 يوم</div><div class="muted" id="todayText"></div></div>
+<div class="card"><div class="muted">دقايق مذاكرة النهاردة</div><input type="number" id="minutes" min="0" step="5" placeholder="مثال: 60"><br><button id="logBtn" style="width:100%">سجّل مذاكرة النهاردة ✅</button><div class="muted" id="totalMinutes"></div></div>
+</section>
+<div id="domains"></div>
+<footer class="muted" style="text-align:center;padding:20px">اتعمل بحب للمذاكرة — تقدمك بيتحفظ على جهازك بس (<span class="ltr">localStorage</span>)</footer>
+</main>
+<script>
+"use strict";
+const DOMAINS=[
+{name:"أساسيات الشبكات",en:"Network Fundamentals",weight:20,objectives:["شرح دور ومكونات الشبكة: Router وSwitch وFirewall وAccess Point وController","فهم معمارية الشبكة: Two-tier وThree-tier وSpine-leaf وWAN وSOHO وOn-premises وCloud","مقارنة الكابلات والوصلات: Single-mode وMultimode وCopper وEthernet وPoE","تشخيص مشاكل الكابلات والواجهات: Collisions وErrors وDuplex وSpeed","مقارنة TCP وUDP واستخدامات كل واحد","إعداد والتحقق من IPv4 Addressing وSubnetting","شرح الحاجة لـPrivate IPv4 Addressing","إعداد والتحقق من IPv6 Addressing وPrefix وEUI-64","شرح أنواع عناوين IPv6: Global وUnique Local وLink Local وMulticast وModified EUI-64 وAnycast وLoopback"]},
+{name:"الوصول إلى الشبكة",en:"Network Access",weight:20,objectives:["إعداد والتحقق من VLANs على أكثر من Switch","إعداد والتحقق من Interswitch Connectivity: Trunk و802.1Q وNative VLAN","إعداد والتحقق من Layer 2 Discovery: CDP وLLDP","إعداد والتحقق من EtherChannel بـLACP","شرح Spanning Tree Protocol: Root Bridge وRoot Port وDesignated وAlternate وPortFast","مقارنة Cisco Wireless Architectures وAP Modes","شرح البنية التحتية للوايرلس: WLC وLWAP وCAPWAP","شرح توصيلات AP وWLC: Telnet وSSH وHTTP وHTTPS وConsole وTACACS+ وRADIUS","إعداد مكونات WLAN من واجهة GUI: Security وQoS وAdvanced"]},
+{name:"الاتصال عبر IP",en:"IP Connectivity",weight:25,objectives:["تفسير مكونات Routing Table: Protocol وPrefix وMask وNext Hop وAdministrative Distance وMetric وGateway","شرح قرارات التوجيه: Longest Match وAdministrative Distance وRouting Protocol Metric","إعداد والتحقق من IPv4 وIPv6 Static Routing: Default وNetwork وHost وFloating","إعداد والتحقق من Single Area OSPFv2: Neighbor وPoint-to-point وBroadcast وDR/BDR وRouter ID","شرح First Hop Redundancy Protocols: HSRP وVRRP وGLBP","تفسير جدول التوجيه في IPv6","إعداد Static Route في IPv6","شرح عمل OSPF في IPv6 ومقارنته بـOSPFv2","إعداد والتحقق من Inter-VLAN Routing: Router on a Stick وSVI","شرح مفهوم Route Summarization","تفسير Administrative Distance الافتراضية للبروتوكولات","تشخيص مشاكل التوجيه الأساسية والتحقق من الاتصال بـPing وTraceroute"]},
+{name:"خدمات IP",en:"IP Services",weight:10,objectives:["إعداد والتحقق من Inside Source NAT: Static وPool وPAT","إعداد والتحقق من NTP كـClient وServer","شرح دور DHCP وDNS في الشبكة","شرح وظيفة SNMP في إدارة الشبكة","شرح استخدام Syslog: Facilities وSeverity Levels","إعداد والتحقق من DHCP Client وRelay","شرح Per-hop Behavior في QoS: Classification وMarking وQueuing وCongestion وPolicing وShaping"]},
+{name:"أساسيات الأمان",en:"Security Fundamentals",weight:15,objectives:["تعريف مفاهيم الأمان الأساسية: Threat وVulnerability وExploit وMitigation","شرح برنامج الأمان: User Awareness وTraining وPhysical Access Control","إعداد والتحقق من Device Access Control بـLocal Passwords","شرح عناصر سياسة كلمات المرور: Management وComplexity وPassword Alternatives","شرح Remote Access وSite-to-site VPNs","إعداد والتحقق من Access Control Lists","إعداد Layer 2 Security: DHCP Snooping وDynamic ARP Inspection وPort Security","التمييز بين Authentication وAuthorization وAccounting","شرح بروتوكولات أمان الوايرلس: WPA وWPA2 وWPA3"]},
+{name:"الأتمتة والبرمجة",en:"Automation and Programmability",weight:10,objectives:["شرح تأثير الأتمتة على إدارة الشبكات","مقارنة الشبكات التقليدية وController-based Networking","شرح معمارية Controller-based: Overlay وUnderlay وFabric وNorthbound وSouthbound APIs","مقارنة Cisco DNA Center وTraditional Management","شرح خصائص REST-based APIs: CRUD وHTTP Verbs وData Encoding","التعرف على مكونات JSON","شرح أدوات إدارة الإعدادات: Puppet وChef وAnsible"]}
+];
+const KEY="ccna-planner-v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+state.done=state.done||{};state.notes=state.notes||{};state.log=state.log||{};state.exam=state.exam||"";state.dark=!!state.dark;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function todayKey(d=new Date()){return d.toISOString().slice(0,10)}
+function render(){
+ document.body.classList.toggle("dark",state.dark);
+ $("themeBtn").textContent=state.dark?"☀️ الوضع النهاري":"🌙 الوضع الليلي";
+ let total=0,done=0,weighted=0;
+ const wrap=$("domains");wrap.innerHTML="";
+ DOMAINS.forEach((d,di)=>{
+  const dDone=d.objectives.filter((_,oi)=>state.done[di+"-"+oi]).length;
+  total+=d.objectives.length;done+=dDone;weighted+=d.weight*(dDone/d.objectives.length);
+  const pct=Math.round(dDone/d.objectives.length*100);
+  const sec=document.createElement("section");sec.className="card domain";
+  sec.innerHTML='<div class="domain-head"><h2>'+(di+1)+'. '+d.name+' <span class="ltr muted">('+d.en+')</span></h2><span class="weight">الوزن '+d.weight+'%</span></div>'+
+  '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="muted">خلصت '+dDone+' من '+d.objectives.length+' ('+pct+'%)</div>';
+  d.objectives.forEach((o,oi)=>{
+   const id=di+"-"+oi;const lab=document.createElement("label");lab.className="obj"+(state.done[id]?" done":"");
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.done[id];
+   cb.onchange=()=>{state.done[id]=cb.checked;save();render()};
+   const sp=document.createElement("span");sp.textContent=o;lab.append(cb,sp);sec.appendChild(lab);
+  });
+  const ta=document.createElement("textarea");ta.placeholder="ملاحظاتك على القسم ده…";ta.value=state.notes[di]||"";
+  ta.oninput=()=>{state.notes[di]=ta.value;save()};
+  const h=document.createElement("h3");h.textContent="📝 ملاحظات";sec.append(h,ta);wrap.appendChild(sec);
+ });
+ const overall=Math.round(weighted);
+ $("overall").textContent=overall+"%";$("overallBar").style.width=overall+"%";
+ $("doneCount").textContent="خلصت "+done+" من "+total+" هدف — "+(overall>=80?"جاهز تقريبًا، راجع وحل امتحانات 🎯":overall>=50?"نص الطريق عدى، كمّل 💪":"ابدأ قسم قسم وهتوصل 🚀");
+ $("examDate").value=state.exam;
+ if(state.exam){const days=Math.ceil((new Date(state.exam+"T00:00:00")-new Date(todayKey()+"T00:00:00"))/86400000);
+  $("countdown").textContent=days>=0?days+" يوم":"عدى";
+  $("countdownText").textContent=days>0?"فاضل "+days+" يوم على الامتحان، نظّم وقتك":days===0?"الامتحان النهاردة، بالتوفيق يا بطل 🎓":"التاريخ عدى، اختار تاريخ جديد";
+ }else{$("countdown").textContent="—";$("countdownText").textContent="اختار تاريخ الامتحان عشان نحسب العد التنازلي"}
+ let streak=0;const cur=new Date();
+ if(!state.log[todayKey(cur)])cur.setDate(cur.getDate()-1);
+ while(state.log[todayKey(cur)]){streak++;cur.setDate(cur.getDate()-1)}
+ $("streak").textContent=streak+" يوم";
+ const mins=Object.values(state.log).reduce((a,b)=>a+(+b||0),0);
+ $("todayText").textContent=state.log[todayKey()]?"ذاكرت النهاردة "+state.log[todayKey()]+" دقيقة ✅":"لسه ما سجلتش مذاكرة النهاردة";
+ $("totalMinutes").textContent="إجمالي دقايق المذاكرة: "+mins;
+}
+$("examDate").onchange=e=>{state.exam=e.target.value;save();render()};
+$("themeBtn").onclick=()=>{state.dark=!state.dark;save();render()};
+$("logBtn").onclick=()=>{const m=parseInt($("minutes").value,10);if(!m||m<=0){alert("اكتب عدد دقايق صح الأول");return}
+ state.log[todayKey()]=(state.log[todayKey()]||0)+m;$("minutes").value="";save();render()};
+$("resetBtn").onclick=()=>{if(confirm("متأكد؟ كل تقدمك وملاحظاتك هيتمسحوا نهائيًا")){state={done:{},notes:{},log:{},exam:"",dark:state.dark};save();render()}};
+$("exportBtn").onclick=async()=>{
+ let lines=["تقرير تقدم CCNA 200-301 — "+todayKey(),"الجاهزية العامة: "+$("overall").textContent,"سلسلة المذاكرة: "+$("streak").textContent];
+ DOMAINS.forEach((d,di)=>{const n=d.objectives.filter((_,oi)=>state.done[di+"-"+oi]).length;
+  lines.push("- "+d.name+" ("+d.en+", "+d.weight+"%): "+n+"/"+d.objectives.length);
+  if(state.notes[di])lines.push("  ملاحظات: "+state.notes[di])});
+ const text=lines.join("\n");
+ try{await navigator.clipboard.writeText(text);alert("اتنسخ التقرير ✅ الصقه في أي حتة")}
+ catch(e){prompt("انسخ التقرير من هنا:",text)}
+};
+render();
+</script>
+</body>
+</html>
